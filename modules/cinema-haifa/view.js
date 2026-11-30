@@ -8,8 +8,26 @@
 
 import { el, message } from "../../core/ui.js";
 
+// ---------- זיכרון בין כניסות (בדפדפן של המכשיר) ----------
+// SENT_KEY:   הקרנות שנשלחה עליהן בקשת הזמנה  { [screeningId]: timestamp }
+// RESUME_KEY: הכרטיס שהמסך צריך לחזור אליו      { id, at }
+// כך, גם אם הדפדפן טוען את הדף מחדש אחרי המעבר לוואטסאפ, חוזרים לאותו מקום ברשימה.
+const SENT_KEY = "saba_cinema_sent";
+const RESUME_KEY = "saba_cinema_resume";
+const RESUME_FOR_MS = 3 * 36e5;   // חוזרים למקום אם עברו פחות משלוש שעות
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+let detachScroll = null;
+
 export function render(container, { data, prefs, general, config }) {
   container.replaceChildren();
+  if (detachScroll) { detachScroll(); detachScroll = null; }
 
   // תמיכה גם בפורמט הישן (מערך פשוט)
   const screenings = Array.isArray(data) ? data : (data.screenings || []);
@@ -55,10 +73,17 @@ export function render(container, { data, prefs, general, config }) {
     return;
   }
 
+  // מנקים סימונים של הקרנות שכבר עברו
+  const sent = load(SENT_KEY) || {};
+  const upcomingIds = new Set(upcoming.map(s => s.id));
+  for (const id of Object.keys(sent)) if (!upcomingIds.has(id)) delete sent[id];
+  save(SENT_KEY, sent);
+
   const today = new Date();
   const todayKey = dayKey(today);
   const tomorrowKey = dayKey(new Date(today.getTime() + 864e5));
 
+  const cards = [];
   let currentDay = null;
   for (const s of shown) {
     const d = s.starts_at ? new Date(s.starts_at) : null;
@@ -70,7 +95,82 @@ export function render(container, { data, prefs, general, config }) {
       else if (key === tomorrowKey) header.appendChild(el("span", "tag", "מחר"));
       container.appendChild(header);
     }
-    container.appendChild(card(s, prefs, general, config));
+    const c = card(s, prefs, general, config, sent[s.id]);
+    container.appendChild(c);
+    cards.push(c);
+  }
+
+  // לחיצה על "שלח הזמנה": מסמנים את הכרטיס, וקובעים שהמסך יחזור לסרט הבא
+  container.addEventListener("click", e => {
+    const btn = e.target.closest(".btn-order");
+    if (!btn) return;
+    const c = btn.closest(".movie-card");
+    const i = cards.indexOf(c);
+    const sentNow = load(SENT_KEY) || {};
+    sentNow[c.dataset.id] = Date.now();
+    save(SENT_KEY, sentNow);
+    markSent(c, sentNow[c.dataset.id]);
+    const next = cards[i + 1] || c;
+    save(RESUME_KEY, { id: next.dataset.id, at: Date.now() });
+    // אחרי שהוואטסאפ נפתח, מגלגלים את הרשימה לסרט הבא, כך שבחזרה הוא כבר בראש המסך
+    setTimeout(() => next.scrollIntoView({ block: "start" }), 700);
+  });
+
+  restorePosition(cards);
+  detachScroll = trackPosition(container, cards);
+}
+
+// חוזרים לכרטיס ששמרנו, אם עבר מעט זמן
+function restorePosition(cards) {
+  const r = load(RESUME_KEY);
+  if (!r || Date.now() - r.at > RESUME_FOR_MS) return;
+  const target = cards.find(c => c.dataset.id === r.id);
+  if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+}
+
+// שומרים תוך כדי גלילה איזה כרטיס נמצא בראש המסך
+function trackPosition(container, cards) {
+  let timer = null;
+  const onScroll = () => {
+    if (!container.isConnected) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const top = cards.find(c => c.getBoundingClientRect().bottom > 80);
+      if (top) save(RESUME_KEY, { id: top.dataset.id, at: Date.now() });
+    }, 400);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => { clearTimeout(timer); window.removeEventListener("scroll", onScroll); };
+}
+
+function markSent(c, ts) {
+  if (c.classList.contains("sent")) return;
+  c.classList.add("sent");
+  const when = new Date(ts);
+  const badge = el("div", "sent-badge",
+    "✓ שלחת בקשת הזמנה (" + when.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" }) +
+    " " + when.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) + ")");
+  c.insertBefore(badge, c.querySelector(".btn-order"));
+  c.querySelector(".btn-order").textContent = "📲 שלח שוב ב-WhatsApp";
+}
+
+// קישור לוואטסאפ שלא פותח לשונית חדשה.
+// באנדרואיד: intent שפותח את אפליקציית הוואטסאפ ישירות, והדף נשאר במקומו.
+//   אם וואטסאפ לא מותקן, הדפדפן עובר ל-wa.me (browser_fallback_url).
+// באייפון: wa.me באותה לשונית (נפתח ישר באפליקציה).
+// במחשב: wa.me בלשונית חדשה (WhatsApp Web).
+function whatsappLink(a, phone, text) {
+  const ua = navigator.userAgent;
+  const wa = "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+  if (/Android/i.test(ua)) {
+    a.href = "intent://send?phone=" + phone + "&text=" + encodeURIComponent(text) +
+      "#Intent;scheme=whatsapp;S.browser_fallback_url=" + encodeURIComponent(wa) + ";end";
+  } else if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+    a.href = wa;
+  } else {
+    a.href = wa;
+    a.target = "_blank";
+    a.rel = "noopener";
   }
 }
 
@@ -90,9 +190,10 @@ function seatsFor(s, prefs, config) {
   };
 }
 
-function card(s, prefs, general, config) {
+function card(s, prefs, general, config, sentAt) {
   const hall = seatsFor(s, prefs, config);
   const c = el("div", "movie-card " + hallKey(s, config));
+  c.dataset.id = s.id;
 
   c.appendChild(el("div", "movie-time", "⏰ " + s.time));
   c.appendChild(el("div", "movie-title", s.title));
@@ -110,11 +211,9 @@ function card(s, prefs, general, config) {
   }
 
   const link = el("a", "btn-order", "📲 שלח הזמנה ב-WhatsApp");
-  link.href = "https://wa.me/" + config.whatsapp + "?text=" +
-    encodeURIComponent(buildMessage(s, hall, prefs, general));
-  link.target = "_blank";
-  link.rel = "noopener";
+  whatsappLink(link, config.whatsapp, buildMessage(s, hall, prefs, general));
   c.appendChild(link);
+  if (sentAt) markSent(c, sentAt);
   return c;
 }
 

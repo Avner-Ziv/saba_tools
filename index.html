@@ -118,6 +118,24 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.08);
       border-right: 8px solid var(--cinematheque);
     }
+    /* כשחוזרים לכרטיס, הכותרת הדביקה של היום לא מסתירה אותו */
+    .movie-card { scroll-margin-top: 4.2rem; }
+    .movie-card.sent { background: #f3fbf5; }
+    .sent-badge {
+      display: inline-block;
+      background: #e3f4e8;
+      color: #17692f;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      margin: 0.3rem 0 0.2rem;
+    }
+    .movie-card.sent .btn-order {
+      background: #fff;
+      color: var(--wa);
+      border: 2px solid var(--wa);
+    }
     .movie-card.rappaport { border-right-color: var(--rappaport); }
     .movie-card.other { border-right-color: var(--other); }
     .movie-time { font-size: 1.6rem; font-weight: bold; color: var(--accent); }
@@ -245,6 +263,6 @@
   </div>
   <noscript><p class="message">כדי להשתמש באפליקציה צריך לאפשר JavaScript בדפדפן.</p></noscript>
   <!-- בכל עדכון קוד מעלים את המספר, כדי שהטלפון לא יטען גרסה ישנה מהזיכרון -->
-  <script type="module" src="core/app.js?v=4"></script>
+  <script type="module" src="core/app.js?v=5"></script>
 </body>
 </html>
