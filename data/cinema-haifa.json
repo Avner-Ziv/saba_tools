@@ -1,22 +1,7 @@
 {
-  "updated_at": "2026-11-30T17:49+02:00",
+  "updated_at": "2026-12-01T09:04+02:00",
   "source": "https://www.haifacin.co.il",
   "screenings": [
-    {
-      "id": "28369",
-      "event_id": "17723",
-      "title": "פאדיה",
-      "starts_at": "2026-11-30T18:30:00+02:00",
-      "date": "30.11.2026",
-      "weekday": "יום שני",
-      "time": "18:30",
-      "hall_key": "cinematheque",
-      "hall_raw": "סינמטק חיפה",
-      "details_url": "https://www.haifacin.co.il/Event/17723/%D7%A4%D7%90%D7%93%D7%99%D7%94",
-      "buy_url": "https://www.haifacin.co.il/BuyTickets.php?event=28369",
-      "synopsis": "בכפר ערבי בגליל מתנגשים שני עולמות, כשמשפחת אל־האווי השמרנית קוברת את בתה פאדיה, סטודנטית צעירה, בעודה בחיים. משפחת סרור, שכניהם הליברלים, מחליטה להציל אותה ומסתירה אותה בביתה.",
-      "info": "95 דקות, עברית וערבית, כתוביות בעברית."
-    },
     {
       "id": "28414",
       "event_id": "17764",
