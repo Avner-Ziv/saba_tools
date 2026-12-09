@@ -136,6 +136,11 @@
       color: var(--wa);
       border: 2px solid var(--wa);
     }
+    /* הדגשה קצרה של הסרט הבא אחרי חזרה מהזמנה */
+    .movie-card.just-booked-next {
+      outline: 4px solid var(--wa);
+      outline-offset: 2px;
+    }
     .movie-card.rappaport { border-right-color: var(--rappaport); }
     .movie-card.other { border-right-color: var(--other); }
     .movie-time { font-size: 1.6rem; font-weight: bold; color: var(--accent); }
@@ -263,6 +268,6 @@
   </div>
   <noscript><p class="message">כדי להשתמש באפליקציה צריך לאפשר JavaScript בדפדפן.</p></noscript>
   <!-- בכל עדכון קוד מעלים את המספר, כדי שהטלפון לא יטען גרסה ישנה מהזיכרון -->
-  <script type="module" src="core/app.js?v=5"></script>
+  <script type="module" src="core/app.js?v=6"></script>
 </body>
 </html>
