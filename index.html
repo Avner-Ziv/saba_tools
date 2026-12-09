@@ -141,6 +141,62 @@
       outline: 4px solid var(--wa);
       outline-offset: 2px;
     }
+
+    /* מדור "ההזמנות שלי" */
+    .my-bookings {
+      background: #fff;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 0.9rem 1rem 0.6rem;
+      margin: 0.4rem 0 0.6rem;
+    }
+    .my-bookings[hidden] { display: none; }
+    .bookings-title {
+      font-size: 1.4rem;
+      color: var(--accent);
+      margin: 0 0 0.6rem;
+    }
+    .booking-row {
+      border-top: 1px solid var(--line);
+      padding: 0.7rem 0 0.8rem;
+    }
+    .booking-row.canceled { opacity: 0.75; }
+    .booking-title { font-size: 1.25rem; font-weight: bold; }
+    .booking-info { font-size: 1.1rem; color: var(--muted); margin-top: 0.15rem; }
+    .canceled-badge {
+      display: inline-block;
+      background: #fdeaea;
+      color: #b42318;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border-radius: 8px;
+      padding: 0.3rem 0.6rem;
+      margin-top: 0.4rem;
+    }
+    .btn-cancel {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 0.85rem 0;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 10px;
+      text-decoration: none;
+      margin-top: 0.55rem;
+      background: #fff;
+      color: #b42318;
+      border: 2px solid #b42318;
+      box-sizing: border-box;
+    }
+    .btn-cancel:active { filter: brightness(0.93); }
+    .bookings-history { margin-top: 0.6rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+    .bookings-history summary {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--accent-2);
+      cursor: pointer;
+      padding: 0.35rem 0;
+    }
     .movie-card.rappaport { border-right-color: var(--rappaport); }
     .movie-card.other { border-right-color: var(--other); }
     .movie-time { font-size: 1.6rem; font-weight: bold; color: var(--accent); }
@@ -268,6 +324,6 @@
   </div>
   <noscript><p class="message">כדי להשתמש באפליקציה צריך לאפשר JavaScript בדפדפן.</p></noscript>
   <!-- בכל עדכון קוד מעלים את המספר, כדי שהטלפון לא יטען גרסה ישנה מהזיכרון -->
-  <script type="module" src="core/app.js?v=6"></script>
+  <script type="module" src="core/app.js?v=7"></script>
 </body>
 </html>
