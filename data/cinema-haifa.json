@@ -1,22 +1,7 @@
 {
-  "updated_at": "2026-12-19T12:10+02:00",
+  "updated_at": "2026-12-19T18:43+02:00",
   "source": "https://www.haifacin.co.il",
   "screenings": [
-    {
-      "id": "28432",
-      "event_id": "17804",
-      "title": "אנו",
-      "starts_at": "2026-12-19T17:00:00+02:00",
-      "date": "19.12.2026",
-      "weekday": "יום שבת",
-      "time": "17:00",
-      "hall_key": "cinematheque",
-      "hall_raw": "סינמטק חיפה",
-      "details_url": "https://www.haifacin.co.il/Event/17804/%D7%90%D7%A0%D7%95",
-      "buy_url": "https://www.haifacin.co.il/BuyTickets.php?event=28432",
-      "synopsis": "סנא ואָּנוּ - סבתא ונכדתה בת השש, גרות יחד בכפר דרוזי בגליל. סנא משוכנעת שנכדתה היא גלגול נשמתה של אחותה המנוחה, לאחר שאָנוּ מבקשת ממנה למצוא את ילדיה שנותרו בסוריה.",
-      "info": "86 דקות, ערבית ועברית, כתוביות בעברית ובאנגלית."
-    },
     {
       "id": "28503",
       "event_id": "17902",
