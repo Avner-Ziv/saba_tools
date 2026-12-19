@@ -201,6 +201,44 @@
     .movie-card.other { border-right-color: var(--other); }
     .movie-time { font-size: 1.6rem; font-weight: bold; color: var(--accent); }
     .movie-title { font-size: 1.55rem; font-weight: bold; margin: 0.25rem 0 0.6rem; }
+    .movie-rating {
+      color: var(--accent);
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin: 0 0 0.55rem;
+    }
+    .movie-imdb {
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      margin: 0.4rem 0 0;
+      padding: 0.3rem;
+      font-size: 1.1rem;
+      text-align: center;
+      text-decoration: underline;
+      scroll-margin-top: 5.5rem;
+    }
+    .movie-imdb:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    .movie-credits {
+      margin-top: 1.5rem;
+      padding: 0.85rem 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .movie-credits h2 { font-size: 1.1rem; margin: 0 0 0.4rem; }
+    .movie-credits a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .movie-credits img { display: block; width: 4.5rem; height: auto; }
+    .movie-credits p { font-size: 0.95rem; margin: 0.3rem 0 0; }
     .movie-info { font-size: 1.2rem; margin-bottom: 0.4rem; }
     .nowrap { white-space: nowrap; }
     .movie-meta { font-size: 1.05rem; color: var(--muted); margin-bottom: 0.4rem; }
@@ -324,6 +362,6 @@
   </div>
   <noscript><p class="message">כדי להשתמש באפליקציה צריך לאפשר JavaScript בדפדפן.</p></noscript>
   <!-- בכל עדכון קוד מעלים את המספר, כדי שהטלפון לא יטען גרסה ישנה מהזיכרון -->
-  <script type="module" src="core/app.js?v=7"></script>
+  <script type="module" src="core/app.js?v=9"></script>
 </body>
 </html>
