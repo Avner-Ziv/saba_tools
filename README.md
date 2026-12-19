@@ -55,3 +55,19 @@ data/
 1. בלשונית Actions: האם הריצה האחרונה נכשלה? הלוג של צעד הסורק מראה קוד HTTP וכמה הקרנות נמצאו.
 2. האם התזמון כובה? ב-repo ציבורי GitHub מכבה תזמון אחרי 60 יום בלי פעילות. מפעילים מחדש מעמוד ה-workflow.
 3. אם האתר של הסינמטק שינה מבנה, הסורק מחפש `.portfolio-wrapper`, `h3.portfolio-title` ו-`h4.portfolio-details`.
+
+## קישורים ל־IMDb
+
+מוסיפים התאמות שנבדקו ידנית ל־`config.imdb` בקובץ `modules/cinema-haifa/module.json`. המפתח הוא מזהה האירוע מכתובת הסינמטק (`/Event/<id>`), והערך מכיל את שם האירוע המדויק (`title`) ואת מזהה הכותר ב־IMDb (`id`, למשל `tt0071853`). אם לאותו סרט יש שני מזהי אירוע בסינמטק, מוסיפים כל אחד בנפרד. מאמתים שזו אותה יצירה, ולא גרסה אחרת עם אותו שם. כשאין התאמה, לא מוצג קישור. לא עורכים את `data/cinema-haifa.json` להוספת קישורים.
+
+## ציוני TMDB, בלי LLM ובלי מפתח בדפדפן
+
+הציון בכרטיס הוא של **TMDB**, לא של IMDb. הקישור ממשיך להוביל ל־IMDb. הציון מתקבל מ־TMDB רק כשיש מזהה IMDb מאומת והתאמה יחידה לסרט עם הצבעות. בלי התאמה, בלי מפתח, או אחרי 72 שעות ללא עדכון, לא מוצג ציון. ההזמנות לא תלויות ב־TMDB.
+
+1. נכנסים לחשבון ב־[TMDB](https://www.themoviedb.org/), מבקשים גישת API ב־[Settings → API](https://www.themoviedb.org/settings/api) לשימוש לא מסחרי, ומעתיקים את **API Read Access Token** (לא את השדה API Key).
+2. ב־GitHub: **Settings → Secrets and variables → Actions → New repository secret**. שומרים את הטוקן בשם `TMDB_READ_TOKEN`. אין להדביק אותו בקוד, ב־Issues או בצ'אט.
+3. מתקינים את התיקון ודוחפים ל־`main`. ב־**Settings → Pages → Build and deployment → Source** בוחרים **GitHub Actions**. לאחר מכן ב־**Actions → Update Cinema Movies → Run workflow** מריצים על `main`. בודקים שהפריסה הסתיימה בהצלחה ושהציון מסומן TMDB באתר.
+
+אותו workflow ממשיך לעדכן את רשימת ההקרנות ב־Git בלי ציונים. הוא מעתיק את האתר לתיקיית build זמנית מחוץ לריפו, מוסיף אליה ציונים ומפרסם את התוצר בלבד. ציונים אינם נכתבים להיסטוריית Git. בנייה בלי הטוקן עדיין מציגה את הרשימה והקישורים. כדי להסיר ציונים, מוחקים את הסוד ומריצים שוב את ה־workflow; אין להשאיר פריסה ישנה עם ציונים אם מפסיקים לעדכן את האתר. אין לכלול את תוצרי הבנייה בקומיט.
+
+מקור הציונים: [TMDB](https://www.themoviedb.org/). הלוגו הרשמי ב־`assets/tmdb-logo.svg` נלקח מ־[Logos & Attribution](https://www.themoviedb.org/about/logos-attribution). השימוש הוא לא מסחרי ובהתאם ל־[תנאי ה־API של TMDB](https://www.themoviedb.org/api-terms-of-use).
