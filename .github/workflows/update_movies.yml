@@ -1,25 +1,37 @@
 name: Update Cinema Movies
 
 on:
+  push:
+    branches: [main]
   schedule:
     # פעמיים ביום: 06:23 ו-18:23 שעון ישראל (בחורף; בקיץ שעה מאוחר יותר)
     - cron: '23 4,16 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: update-data
   cancel-in-progress: false
 
 jobs:
-  update:
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      schedule_outcome: ${{ steps.cinema_haifa.outcome }}
     steps:
-      - name: Check out repo
+      - name: Check out current main
         uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -27,32 +39,71 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install requests beautifulsoup4
+        run: python -m pip install requests beautifulsoup4
 
-      # צעד לכל מודול. כישלון של מודול אחד לא עוצר את האחרים.
-      # למודול חדש: מעתיקים את הצעד הזה, מחליפים id ושם קובץ, ומוסיפים אותו לבדיקה בסוף.
       - name: "Scrape: cinema-haifa"
         id: cinema_haifa
+        if: github.event_name != 'push'
         continue-on-error: true
         run: python scrapers/cinema_haifa.py
 
-      - name: Commit and push if changed
-        if: always()
+      # Only the original, ratings-free schedule is ever committed.
+      - name: Commit and push schedule if changed
+        if: steps.cinema_haifa.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add -- data/
           if git diff --cached --quiet; then
-            echo "No data changes"
+            echo "No schedule changes"
             exit 0
           fi
           git commit -m "Update data"
           git pull --rebase
           git push
 
-      # אם אחד הסורקים נכשל, הריצה מסומנת כנכשלת ו-GitHub שולח מייל
-      - name: Fail if any scraper failed
+      - name: Restore last good schedule if scrape failed
         if: steps.cinema_haifa.outcome == 'failure'
+        run: git restore --source=HEAD -- data/
+
+      - name: Stage static site outside Git
         run: |
-          echo "At least one scraper failed. See the logs above."
+          stage="$RUNNER_TEMP/saba-site"
+          mkdir -p "$stage"
+          cp -r index.html manifest.json icon-192.png icon-512.png view.js assets core data modules "$stage/"
+
+      - name: Add TMDB scores to Pages copy only
+        continue-on-error: true
+        env:
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
+        run: python scrapers/tmdb_ratings.py "$RUNNER_TEMP/saba-site"
+
+      - name: Upload static Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/saba-site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  report-scrape-error:
+    needs: [build, deploy]
+    if: needs.build.outputs.schedule_outcome == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report that the schedule did not refresh
+        run: |
+          echo "The schedule scraper failed. The last committed schedule was preserved."
           exit 1
