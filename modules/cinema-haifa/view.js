@@ -263,6 +263,8 @@ export function render(container, { data, prefs, general, config }) {
   }
 
   const now = Date.now();
+  const ratingAge = now - Date.parse(data.tmdb_ratings_at);
+  const showRatings = ratingAge >= 0 && ratingAge <= 72 * 60 * 60 * 1000;
   const halls = prefs.halls || [];
   const earliest = prefs.earliestTime || "";
 
@@ -324,11 +326,12 @@ export function render(container, { data, prefs, general, config }) {
       else if (key === tomorrowKey) header.appendChild(el("span", "tag", "מחר"));
       container.appendChild(header);
     }
-    const c = card(s, prefs, general, config, sent[s.id]);
+    const c = card(s, prefs, general, config, sent[s.id], showRatings);
     container.appendChild(c);
     cards.push(c);
   }
   currentCards = cards;
+  if (cards.some(c => c.querySelector(".movie-rating"))) container.appendChild(tmdbCredits());
 
   // לחיצה על "שלח הזמנה": מסמנים את הכרטיס, וקובעים שהמסך יחזור לסרט הבא
   container.addEventListener("click", e => {
@@ -450,13 +453,59 @@ function seatsFor(s, prefs, config) {
   };
 }
 
-function card(s, prefs, general, config, sentAt) {
+function imdbFor(s, config) {
+  const entry = config.imdb?.[s.event_id];
+  if (entry?.title !== s.title || typeof entry?.id !== "string" || !/^tt[0-9]{7,10}$/.test(entry.id)) return null;
+  return entry.id;
+}
+
+function tmdbCredits() {
+  const credits = el("footer", "movie-credits");
+  credits.setAttribute("aria-label", "מקור הציונים");
+  credits.appendChild(el("h2", null, "מקור הציונים"));
+  const link = el("a", null);
+  link.href = "https://www.themoviedb.org/";
+  link.rel = "noreferrer";
+  const logo = el("img", null);
+  logo.src = "assets/tmdb-logo.svg";
+  logo.alt = "The Movie Database (TMDB)";
+  link.appendChild(logo);
+  const notice = el("p", null, "This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.");
+  notice.lang = "en";
+  notice.dir = "ltr";
+  credits.append(link, notice);
+  return credits;
+}
+
+function tmdbScore(s, imdbId) {
+  const rating = s.tmdb_rating;
+  if (!imdbId || rating?.imdb_id !== imdbId || typeof rating.value !== "number" ||
+      !Number.isFinite(rating.value) || rating.value < 0.5 || rating.value > 10) return null;
+  return rating.value.toLocaleString("he-IL", { maximumFractionDigits: 1 });
+}
+
+function card(s, prefs, general, config, sentAt, showRatings) {
   const hall = seatsFor(s, prefs, config);
   const c = el("div", "movie-card " + hallKey(s, config));
   c.dataset.id = s.id;
 
   c.appendChild(el("div", "movie-time", "⏰ " + s.time));
   c.appendChild(el("div", "movie-title", s.title));
+
+  const imdbId = imdbFor(s, config);
+  const rating = showRatings ? tmdbScore(s, imdbId) : null;
+  if (rating !== null) {
+    const score = el("p", "movie-rating", "ציון ");
+    const source = el("bdi", null, "TMDB");
+    source.lang = "en";
+    score.append(source, ": ");
+    const number = el("bdi", null, rating);
+    number.dir = "ltr";
+    const value = el("span", "nowrap");
+    value.append(number, " מתוך 10");
+    score.appendChild(value);
+    c.appendChild(score);
+  }
 
   const info = el("div", "movie-info", "🏛️ אולם: " + (hall ? hall.name : s.hall_raw));
   if (hall && hall.row && hall.seats) {
@@ -474,6 +523,13 @@ function card(s, prefs, general, config, sentAt) {
   whatsappLink(link, config.whatsapp, buildMessage(s, hall, prefs, general));
   c.appendChild(link);
   if (sentAt) markSent(c, sentAt);
+  if (imdbId) {
+    const imdb = el("a", "movie-imdb", "עמוד הסרט ב־IMDb");
+    imdb.href = "https://www.imdb.com/title/" + imdbId + "/";
+    imdb.rel = "noreferrer";
+    imdb.setAttribute("aria-label", "עמוד הסרט ב־IMDb: " + s.title);
+    c.appendChild(imdb);
+  }
   return c;
 }
 
