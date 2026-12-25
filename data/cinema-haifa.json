@@ -1,37 +1,7 @@
 {
-  "updated_at": "2026-12-25T13:40+02:00",
+  "updated_at": "2026-12-25T23:23+02:00",
   "source": "https://www.haifacin.co.il",
   "screenings": [
-    {
-      "id": "28515",
-      "event_id": "17861",
-      "title": "תמימות",
-      "starts_at": "2026-12-25T17:00:00+02:00",
-      "date": "25.12.2026",
-      "weekday": "יום שישי",
-      "time": "17:00",
-      "hall_key": "cinematheque",
-      "hall_raw": "סינמטק חיפה",
-      "details_url": "https://www.haifacin.co.il/Event/17861/%D7%AA%D7%9E%D7%99%D7%9E%D7%95%D7%AA",
-      "buy_url": "https://www.haifacin.co.il/BuyTickets.php?event=28515",
-      "synopsis": "כשבנה הקטן מינאטו מתחיל להתנהג שלא כהרגלו, סאורי חושדת שמשהו לא בסדר. כשהיא מגלה שאחד המורים בבית הספר שלו דיבר אליו לא יפה, היא מגיעה לבית הספר ודורשת תשובות. כשהסיפור ילך ויתפתח דרך עיניהם של האם, המורה והבן – תתברר האמת המפתיעה…",
-      "info": "126 דקות, יפנית, כתוביות בעברית ובאנגלית"
-    },
-    {
-      "id": "28516",
-      "event_id": "17915",
-      "title": "רוקולנוע | אלביס נגד קליף",
-      "starts_at": "2026-12-25T20:00:00+02:00",
-      "date": "25.12.2026",
-      "weekday": "יום שישי",
-      "time": "20:00",
-      "hall_key": "cinematheque",
-      "hall_raw": "סינמטק חיפה",
-      "details_url": "https://www.haifacin.co.il/Event/17915/%D7%A8%D7%95%D7%A7%D7%95%D7%9C%D7%A0%D7%95%D7%A2_%7C_%D7%90%D7%9C%D7%91%D7%99%D7%A1_%D7%A0%D7%92%D7%93_%D7%A7%D7%9C%D7%99%D7%A3",
-      "buy_url": "https://www.haifacin.co.il/BuyTickets.php?event=28516",
-      "synopsis": "או אולי קליף, שהיה ועודנו זמר בריטי עדין ויפיוף, שלפי השמועות מעדיף דווקא בנים, והוא עדיין פעיל מוזיקלית, גם בגיל 86.",
-      "info": ""
-    },
     {
       "id": "28517",
       "event_id": "17916",
