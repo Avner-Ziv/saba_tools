@@ -1,22 +1,7 @@
 {
-  "updated_at": "2026-12-30T00:16+02:00",
+  "updated_at": "2026-12-30T14:01+02:00",
   "source": "https://www.haifacin.co.il",
   "screenings": [
-    {
-      "id": "28611",
-      "event_id": "18072",
-      "title": "ללכת על המים - איתן פוקס",
-      "starts_at": "2026-12-30T12:45:00+02:00",
-      "date": "30.12.2026",
-      "weekday": "יום רביעי",
-      "time": "12:45",
-      "hall_key": "cinematheque",
-      "hall_raw": "סינמטק חיפה",
-      "details_url": "https://www.haifacin.co.il/Event/18072/%D7%9C%D7%9C%D7%9B%D7%AA_%D7%A2%D7%9C_%D7%94%D7%9E%D7%99%D7%9D_-_%D7%90%D7%99%D7%AA%D7%9F_%D7%A4%D7%95%D7%A7%D7%A1",
-      "buy_url": "https://www.haifacin.co.il/BuyTickets.php?event=28611",
-      "synopsis": "העלילה מספרת על אייל (ליאור אשכנזי), סוכן מוסד ודור שני לניצולי שואה, אשר נשלח לתפוס ולכלוא פושע נאצי גרמני בשם אלפרד הימלמן שקיימות עדויות כי הוא עדיין חי.",
-      "info": "103 דקות, עברית, כתוביות בעברית"
-    },
     {
       "id": "28612",
       "event_id": "18065",
