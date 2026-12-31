@@ -22,7 +22,7 @@ const RESUME_KEY = "saba_cinema_resume";
 const BOOKED_KEY = "saba_cinema_just_booked";
 const BOOKINGS_KEY = "saba_cinema_bookings";
 const RESUME_FOR_MS = 3 * 36e5;   // חוזרים למקום אם עברו פחות משלוש שעות
-const BOOKED_FOR_MS = 10 * 60e3;  // חזרה מוואטסאפ נספרת תוך עשר דקות
+const BOOKED_FOR_MS = 75 * 60e3;  // חזרה מוואטסאפ נספרת תוך שעה ורבע
 const HISTORY_AFTER_MS = 24 * 36e5; // הקרנה שעברה יום ומשהו יורדת להיסטוריה
 const MAX_BOOKINGS = 200;         // גבול עליון לגודל הרשימה בזיכרון
 
@@ -48,13 +48,15 @@ function cardById(id) {
   return currentCards.find(c => c.dataset.id === id) || null;
 }
 
-// גלילה לכרטיס. בחזרה מהזמנה גם ממקדים אותו (חשוב לקורא מסך) ומדגישים לכמה שניות
-function goToCard(c, { focus = false } = {}) {
+// גלילה לכרטיס. בחזרה מהזמנה גם ממקדים אותו (חשוב לקורא מסך), ואפשר להדגיש לכמה שניות
+function goToCard(c, { focus = false, highlight = false } = {}) {
   if (!c || !c.isConnected) return;
   c.scrollIntoView({ block: "start" });
   if (focus) {
     c.tabIndex = -1;
     try { c.focus({ preventScroll: true }); } catch { c.focus(); }
+  }
+  if (highlight) {
     c.classList.add("just-booked-next");
     setTimeout(() => c.classList.remove("just-booked-next"), 6000);
   }
@@ -81,11 +83,22 @@ function scrollWithRetries(c, opts) {
   timers.push(setTimeout(() => { if (!stopped) goToCard(c, opts); stop(); }, 900));
 }
 
-// הכרטיס שממשיכים אליו אחרי הזמנה, אם חזרנו מוואטסאפ לא מזמן
+// הכרטיס שממשיכים אליו אחרי הזמנה, אם חזרנו מוואטסאפ לא מזמן.
+// אם הכרטיס שנשמר כבר לא ברשימה (ההקרנה התחילה או ירדה מהעדכון) - הראשון שמתחיל
+// אחרי ההקרנה שהוזמנה, כדי שלא לחזור סתם לראש הרשימה.
 function bookedTarget() {
   const b = load(BOOKED_KEY);
   if (!b || Date.now() - b.at > BOOKED_FOR_MS) return null;
-  return cardById(b.id);
+  return cardById(b.id) || firstCardAfter(b.after);
+}
+
+function firstCardAfter(startsAt) {
+  const at = Date.parse(startsAt || "");
+  if (!Number.isFinite(at)) return null;
+  return currentCards.find(c => {
+    const s = Date.parse(c.dataset.startsAt || "");
+    return Number.isFinite(s) && s > at;
+  }) || null;
 }
 
 // חזרה מוואטסאפ בלי טעינה מחדש של הדף (המסך חוזר להיות גלוי)
@@ -93,7 +106,7 @@ function returnFromBooking() {
   const c = bookedTarget();
   if (!c) return;
   clear(BOOKED_KEY);
-  scrollWithRetries(c, { focus: true });
+  scrollWithRetries(c, { focus: true, highlight: true });
 }
 
 // מאזינים ברמת המודול, פעם אחת: חזרה מוואטסאפ מכל סוג
@@ -365,16 +378,21 @@ export function render(container, { data, prefs, general, config }) {
     }
     const next = cards[i + 1] || c;
     save(RESUME_KEY, { id: next.dataset.id, at: Date.now() });
-    save(BOOKED_KEY, { id: next.dataset.id, at: Date.now() });
+    save(BOOKED_KEY, { id: next.dataset.id, at: Date.now(), after: (snap && snap.starts_at) || "" });
     // אחרי שהוואטסאפ נפתח, מגלגלים את הרשימה לסרט הבא, כך שבחזרה הוא כבר בראש המסך
     setTimeout(() => goToCard(next, { focus: true }), 700);
   });
 
   // אם הדף נטען מחדש אחרי הזמנה (האפליקציה נפתחה מחדש) - ישר לסרט הבא, עם מיקוד
+  const bookedMarker = load(BOOKED_KEY);
   const booked = bookedTarget();
   if (booked) {
     clear(BOOKED_KEY);
-    scrollWithRetries(booked, { focus: true });
+    scrollWithRetries(booked, { focus: true, highlight: true });
+  } else if (bookedMarker && Date.now() - bookedMarker.at <= BOOKED_FOR_MS) {
+    // יש סימון הזמנה אבל אין כרטיס מתאים: מתחילים מהראש עם מיקוד, ולא משאירים מסך בלי תגובה
+    clear(BOOKED_KEY);
+    scrollWithRetries(cards[0], { focus: true });
   } else {
     restorePosition(cards);
   }
@@ -386,7 +404,7 @@ function restorePosition(cards) {
   const r = load(RESUME_KEY);
   if (!r || Date.now() - r.at > RESUME_FOR_MS) return;
   const target = cards.find(c => c.dataset.id === r.id);
-  if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+  if (target) scrollWithRetries(target, { focus: true });
 }
 
 // שומרים תוך כדי גלילה איזה כרטיס נמצא בראש המסך
@@ -488,6 +506,7 @@ function card(s, prefs, general, config, sentAt, showRatings) {
   const hall = seatsFor(s, prefs, config);
   const c = el("div", "movie-card " + hallKey(s, config));
   c.dataset.id = s.id;
+  c.dataset.startsAt = s.starts_at || "";
 
   c.appendChild(el("div", "movie-time", "⏰ " + s.time));
   c.appendChild(el("div", "movie-title", s.title));
