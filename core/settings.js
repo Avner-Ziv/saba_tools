@@ -12,6 +12,9 @@ import { el, getPath } from "./ui.js";
 
 export function renderSettings(container, sections, onChange) {
   container.replaceChildren();
+  // שורה ראשונה ופשוטה, כדי שקורא מסך לא יתבלבל בין ההגדרות לבין מסך התחברות או הזמנה
+  container.appendChild(el("div", "warning",
+    'אלה ההגדרות של האפליקציה, לא הזמנת כרטיס. לחזרה לרשימת הסרטים יש קישור "→ חזרה" בראש המסך.'));
   for (const sec of sections) {
     const box = el("section", "settings-section");
     box.appendChild(el("h2", "settings-title", sec.title));
